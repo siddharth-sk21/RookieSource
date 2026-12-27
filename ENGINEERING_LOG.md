@@ -1,6 +1,6 @@
 # Engineering Decision Log
 
-## Project: Open-Source Issue Liveness Finder
+## Project: RookieSource
 
 ### 001. Treat issue availability as an evidence question
 

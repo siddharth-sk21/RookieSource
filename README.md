@@ -1,4 +1,4 @@
-# Open-Source Issue Liveness Finder
+# RookieSource
 
 ## Run the API
 
