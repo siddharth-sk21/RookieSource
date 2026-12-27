@@ -97,6 +97,21 @@ test('quotes each search word and normalizes repeated whitespace', async () => {
   assert.equal(calls[0].q, '"react" "hooks" is:issue is:open');
 });
 
+test('adds a validated repository qualifier without changing the topic search', async () => {
+  const { calls, client } = createMockClient({ total_count: 0, incomplete_results: false, items: [] });
+  await createIssueSearch(client)({ keyword: 'documentation', repo: 'microsoft/vscode', page: 1, perPage: 20 });
+  assert.equal(calls[0].q, '"documentation" is:issue is:open repo:microsoft/vscode');
+});
+
+test('supports repository-only search and rejects malformed repository filters', async () => {
+  const { calls, client } = createMockClient({ total_count: 0, incomplete_results: false, items: [] });
+  const search = createIssueSearch(client);
+  await search({ repo: 'microsoft/vscode', page: 1, perPage: 20 });
+  assert.equal(calls[0].q, 'is:issue is:open repo:microsoft/vscode');
+  await assert.rejects(search({ keyword: 'docs', repo: 'bad/repo/name', page: 1, perPage: 20 }), TypeError);
+  assert.equal(calls.length, 1);
+});
+
 test('quotes syntax-like input as plain-text terms', async () => {
   const { calls, client } = createMockClient({
     total_count: 0,
@@ -185,6 +200,27 @@ test('rejects invalid search parameters without calling GitHub', async (context)
   assert.equal(response.status, 400);
   assert.equal(called, false);
   assert.equal((await response.json()).error.code, 'INVALID_SEARCH_PARAMETERS');
+});
+
+test('accepts repository-only search and forwards repository and pagination', async (context) => {
+  let parameters;
+  const server = await listen(createApp({
+    searchIssues: async (input) => { parameters = input; return { issues: [] }; },
+  }));
+  context.after(() => server.close());
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/issues/search?repo=microsoft%2Fvscode`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(parameters, { keyword: undefined, repo: 'microsoft/vscode', page: 1, perPage: 20 });
+});
+
+test('rejects malformed repository filters before searching', async (context) => {
+  let called = false;
+  const server = await listen(createApp({ searchIssues: async () => { called = true; } }));
+  context.after(() => server.close());
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/issues/search?repo=bad%2Frepo%2Fname`);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, 'INVALID_SEARCH_PARAMETERS');
+  assert.equal(called, false);
 });
 
 test('rejects quoted and backslash input with 400 before searching', async (context) => {

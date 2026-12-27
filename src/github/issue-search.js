@@ -40,28 +40,36 @@ function normalizeIssue(issue) {
   };
 }
 
-function buildSearchQuery(keyword) {
-  if (typeof keyword !== 'string') {
+const REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]{1,100}$/;
+
+function buildSearchQuery(keyword, repo) {
+  if (keyword !== undefined && typeof keyword !== 'string') {
     throw new TypeError('Search keyword must be a string.');
   }
 
-  if (/["\\]/.test(keyword)) {
+  if (keyword !== undefined && /["\\]/.test(keyword)) {
     throw new TypeError('Search keyword cannot contain quotes or backslashes.');
   }
 
-  const terms = keyword.trim().split(/\s+/).filter(Boolean);
+  const terms = keyword?.trim().split(/\s+/).filter(Boolean) ?? [];
 
-  if (terms.length === 0) {
-    throw new TypeError('Search keyword must contain at least one word.');
+  if (terms.length === 0 && !repo) {
+    throw new TypeError('Provide a search keyword or repository.');
+  }
+  if (repo !== undefined && (typeof repo !== 'string' || !REPOSITORY_PATTERN.test(repo))) {
+    throw new TypeError('Repository must use the owner/repository format.');
   }
 
-  return `${terms.map((term) => `"${term}"`).join(' ')} is:issue is:open`;
+  return [
+    terms.map((term) => `"${term}"`).join(' '), 'is:issue', 'is:open',
+    ...(repo ? [`repo:${repo}`] : []),
+  ].filter(Boolean).join(' ');
 }
 
 export function createIssueSearch(client) {
-  return async function searchIssues({ keyword, page, perPage }) {
+  return async function searchIssues({ keyword, repo, page, perPage }) {
     const response = await client.rest.search.issuesAndPullRequests({
-      q: buildSearchQuery(keyword),
+      q: buildSearchQuery(keyword, repo),
       page,
       per_page: perPage,
     });
