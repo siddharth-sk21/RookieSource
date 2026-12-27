@@ -30,9 +30,19 @@ const searchQuerySchema = z.object({
     .max(256)
     .refine((keyword) => !/["\\]/.test(keyword), {
       message: 'Search keyword cannot contain quotes or backslashes.',
-    }),
+    })
+    .optional(),
+  repo: z
+    .string()
+    .trim()
+    .min(3)
+    .max(140)
+    .regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]{1,100}$/)
+    .optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(20),
+}).refine(({ keyword, repo }) => Boolean(keyword || repo), {
+  message: 'Provide a topic keyword or repository.',
 });
 
 const issueCommentsQuerySchema = z.object({
@@ -56,7 +66,7 @@ export function createApp({
       return response.status(400).json({
         error: {
           code: 'INVALID_SEARCH_PARAMETERS',
-          message: 'Provide a keyword and valid pagination parameters.',
+          message: 'Provide a topic keyword or repository and valid pagination parameters.',
           details: parsedQuery.error.issues.map(({ path, message }) => ({
             field: path.join('.'),
             message,
@@ -68,6 +78,7 @@ export function createApp({
     try {
       const results = await searchIssues({
         keyword: parsedQuery.data.keyword,
+        repo: parsedQuery.data.repo,
         page: parsedQuery.data.page,
         perPage: parsedQuery.data.perPage,
       });

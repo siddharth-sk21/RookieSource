@@ -22,12 +22,15 @@ local. No availability verdict is produced.
 ## Search open issues
 
 ```text
-GET /api/issues/search?keyword=documentation&page=1&perPage=20
+GET /api/issues/search?keyword=documentation&repo=microsoft/vscode&page=1&perPage=20
 ```
 
-`keyword` is required. `page` defaults to `1` and `perPage` defaults to `20`;
-the API accepts pages from `1` to `1000` and up to `100` results per page. The
-response includes GitHub's total result count and normalized issue data.
+Provide a topic `keyword`, a repository `repo` in `owner/name` format, or both.
+Without `repo`, the search remains global; with it, GitHub limits results to
+that repository. Repository-only searches are supported. `page` defaults to
+`1` and `perPage` defaults to `20`; the API accepts pages from `1` to `1000`
+and up to `100` results per page. The response includes GitHub's total result
+count and normalized issue data.
 
 ## Fetch issue comments
 
