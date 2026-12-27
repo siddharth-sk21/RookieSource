@@ -1,5 +1,5 @@
 .app-shell {
-  width: min(100% - 3rem, 72rem);
+  width: min(100% - 2rem, 72rem);
   margin: 0 auto;
 }
 
@@ -24,7 +24,7 @@
 
 .welcome {
   max-width: 46rem;
-  padding: clamp(4rem, 14vh, 9rem) 0;
+  padding: clamp(2.5rem, 8vh, 5rem) 0 2rem;
 }
 
 .eyebrow {
@@ -47,4 +47,221 @@ h1 {
   color: #596579;
   font-size: 1.125rem;
   line-height: 1.7;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #dfe4ec;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem #1b2b4810;
+}
+
+.search-form label {
+  display: grid;
+  gap: 0.45rem;
+  color: #34425a;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.search-form input {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.55rem;
+  color: #17243b;
+  font: inherit;
+}
+
+.search-form input:focus-visible,
+.search-form button:focus-visible,
+.pagination button:focus-visible {
+  outline: 3px solid #9bb1ff;
+  outline-offset: 2px;
+}
+
+.search-form button,
+.pagination button {
+  min-height: 2.8rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #3157d5;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.search-form button:disabled,
+.pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.error-message,
+.warning-message,
+.status-message {
+  padding: 1rem;
+  border-radius: 0.65rem;
+  line-height: 1.5;
+}
+
+.error-message {
+  border: 1px solid #f1c5c5;
+  background: #fff5f5;
+  color: #9c2525;
+}
+
+.warning-message {
+  border: 1px solid #ecd89b;
+  background: #fff9e8;
+  color: #725512;
+}
+
+.status-message {
+  color: #596579;
+}
+
+.results {
+  margin-top: 2rem;
+}
+
+.results-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: #596579;
+  font-size: 0.9rem;
+}
+
+.results-heading h2 {
+  margin: 0;
+  color: #17243b;
+  font-size: 1.25rem;
+}
+
+.issue-list,
+.label-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.issue-card {
+  padding: 1.2rem;
+  border: 1px solid #dfe4ec;
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.issue-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.issue-title-row a {
+  color: #2449bf;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.issue-title-row a:hover {
+  text-decoration: underline;
+}
+
+.open-indicator {
+  flex: 0 0 auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #25865a;
+}
+
+.issue-state {
+  color: #25865a;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.issue-repository {
+  margin: 0.4rem 0 0.85rem 1.25rem;
+  color: #596579;
+  font-size: 0.85rem;
+}
+
+.issue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  color: #596579;
+  font-size: 0.82rem;
+}
+
+.label-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+
+.label-list li {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d5def5;
+  border-radius: 99px;
+  background: #f2f5ff;
+  color: #344d91;
+  font-size: 0.75rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  color: #596579;
+}
+
+.pagination button {
+  min-height: 2.4rem;
+}
+
+.app-footer {
+  margin: 3rem 0 1.5rem;
+  color: #68758a;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .search-form button {
+    width: 100%;
+  }
+
+  .results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
 }
