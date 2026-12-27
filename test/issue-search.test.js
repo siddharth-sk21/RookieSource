@@ -213,6 +213,22 @@ test('accepts repository-only search and forwards repository and pagination', as
   assert.deepEqual(parameters, { keyword: undefined, repo: 'microsoft/vscode', page: 1, perPage: 20 });
 });
 
+test('reports an actionable error when GitHub cannot search the repository', async (context) => {
+  const repositoryError = new Error('Validation Failed');
+  repositoryError.status = 422;
+  const server = await listen(createApp({
+    searchIssues: async () => { throw repositoryError; },
+  }));
+  context.after(() => server.close());
+  const response = await fetch(
+    `http://127.0.0.1:${server.address().port}/api/issues/search?repo=unknown%2Frepository`
+  );
+  const body = await response.json();
+  assert.equal(response.status, 404);
+  assert.equal(body.error.code, 'REPOSITORY_UNAVAILABLE');
+  assert.match(body.error.message, /not accessible/);
+});
+
 test('rejects malformed repository filters before searching', async (context) => {
   let called = false;
   const server = await listen(createApp({ searchIssues: async () => { called = true; } }));

@@ -85,6 +85,15 @@ export function createApp({
 
       return response.json(results);
     } catch (error) {
+      const upstreamStatus = error?.status ?? error?.response?.status;
+      if (upstreamStatus === 422 && parsedQuery.data.repo) {
+        return response.status(404).json({
+          error: {
+            code: 'REPOSITORY_UNAVAILABLE',
+            message: 'GitHub could not find this repository or it is not accessible.',
+          },
+        });
+      }
       return next(error);
     }
   });
