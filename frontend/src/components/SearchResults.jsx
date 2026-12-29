@@ -3,7 +3,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? 'Unknown' : date.toLocaleDateString();
 }
 
-function SearchResults({ result, loading, error, onPageChange }) {
+function SearchResults({ result, loading, error, onPageChange, onSelectIssue }) {
   if (!result && loading) return <p className="status-message" role="status">Searching GitHub…</p>;
   if (!result && error) return null;
   if (!result) return <p className="status-message">Enter a topic or repository to begin.</p>;
@@ -29,6 +29,9 @@ function SearchResults({ result, loading, error, onPageChange }) {
                 <span className="issue-state">Open</span>
                 <a href={issue.htmlUrl} target="_blank" rel="noreferrer">{issue.title}</a>
               </div>
+              <button className="assessment-link" type="button" onClick={() => onSelectIssue(issue)}>
+                View issue assessment
+              </button>
               <p className="issue-repository">{issue.repositoryFullName} · #{issue.number}</p>
               <div className="issue-meta">
                 <span>{issue.assignees.length ? `Assigned: ${issue.assignees.join(', ')}` : 'No assignees listed'}</span>

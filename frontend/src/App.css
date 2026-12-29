@@ -186,6 +186,106 @@ h1 {
   text-decoration: underline;
 }
 
+.assessment-link {
+  margin: 0.75rem 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2449bf;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.assessment-link:hover {
+  text-decoration: underline;
+}
+
+.assessment {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.assessment > section,
+.assessment > header {
+  padding: 1.25rem;
+  border: 1px solid #dfe4ec;
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.assessment h2,
+.assessment h3 {
+  color: #17243b;
+}
+
+.assessment button {
+  width: fit-content;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: white;
+  color: #2449bf;
+  font: inherit;
+  cursor: pointer;
+}
+
+.assessment-explanation,
+.issue-body,
+.activity-list {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body pre {
+  overflow-x: auto;
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  background: #f2f4f8;
+}
+
+.markdown-body code {
+  padding: 0.1rem 0.25rem;
+  border-radius: 0.25rem;
+  background: #f2f4f8;
+}
+
+.markdown-body pre code {
+  padding: 0;
+}
+
+.markdown-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #dfe4ec;
+}
+
+.coverage-list,
+.activity-list,
+.signal-list {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 1.25rem;
+}
+
+.activity-list li {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e8ebf0;
+}
+
 .open-indicator {
   flex: 0 0 auto;
   width: 0.6rem;
