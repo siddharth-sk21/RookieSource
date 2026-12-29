@@ -36,6 +36,68 @@ function isSearchResponse(value) {
     && value.issues.every(isIssue);
 }
 
+function isCoverage(value) {
+  return isRecord(value)
+    && typeof value.complete === 'boolean'
+    && Number.isInteger(value.windowDays)
+    && Number.isInteger(value.scannedPages);
+}
+
+function isComment(value) {
+  return isRecord(value)
+    && (typeof value.id === 'number' || typeof value.id === 'string')
+    && (typeof value.body === 'string' || value.body === null)
+    && typeof value.createdAt === 'string'
+    && (value.author === null || typeof value.author === 'string')
+    && ['recent', 'aging', 'stale', undefined].includes(value.freshness)
+    && (value.url === undefined || typeof value.url === 'string');
+}
+
+function isTimelineEvent(value) {
+  return isRecord(value)
+    && typeof value.event === 'string'
+    && typeof value.createdAt === 'string'
+    && (value.actor === undefined || value.actor === null || typeof value.actor === 'string')
+    && (value.label === undefined || value.label === null || typeof value.label === 'string')
+    && (value.assignee === undefined || value.assignee === null || typeof value.assignee === 'string')
+    && (value.linkedIssue === undefined || (
+      isRecord(value.linkedIssue)
+      && Number.isSafeInteger(value.linkedIssue.number)
+      && typeof value.linkedIssue.title === 'string'
+      && typeof value.linkedIssue.state === 'string'
+      && (value.linkedIssue.pullRequestUrl === null || typeof value.linkedIssue.pullRequestUrl === 'string')
+    ));
+}
+
+function isEvidenceResponse(value) {
+  return isRecord(value)
+    && isRecord(value.issue)
+    && Number.isSafeInteger(value.issue.number)
+    && typeof value.issue.title === 'string'
+    && typeof value.issue.repository === 'string'
+    && typeof value.issue.state === 'string'
+    && (typeof value.issue.body === 'string' || value.issue.body === null)
+    && Number.isSafeInteger(value.issue.commentCount)
+    && typeof value.issue.updatedAt === 'string'
+    && (value.issue.author === null || typeof value.issue.author === 'string')
+    && isStringArray(value.issue.labels)
+    && isStringArray(value.issue.assignees)
+    && isRecord(value.comments)
+    && Array.isArray(value.comments.comments)
+    && value.comments.comments.every(isComment)
+    && isCoverage(value.comments.coverage)
+    && isRecord(value.comments.detection)
+    && ['complete', 'incomplete', 'unavailable'].includes(value.comments.detection.status)
+    && Array.isArray(value.comments.detection.candidates)
+    && value.comments.detection.candidates.every((candidate) =>
+      isRecord(candidate) && typeof candidate.category === 'string' && typeof candidate.quote === 'string'
+    )
+    && isRecord(value.timeline)
+    && Array.isArray(value.timeline.events)
+    && value.timeline.events.every(isTimelineEvent)
+    && isCoverage(value.timeline.coverage);
+}
+
 export async function searchIssues(filters, fetchApi = fetch) {
   const params = new URLSearchParams({
     page: String(filters.page ?? 1),
@@ -75,6 +137,37 @@ export async function searchIssues(filters, fetchApi = fetch) {
   }
   if (!isSearchResponse(data)) {
     throw new Error('Issue search returned an invalid response.');
+  }
+  return data;
+}
+
+export async function getIssueEvidence(issue, fetchApi = fetch) {
+  const [owner, repo] = issue.repositoryFullName.split('/');
+  let response;
+  try {
+    response = await fetchApi(
+      `/api/issues/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${issue.number}/evidence`
+    );
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error('Issue evidence is temporarily unavailable. Please try again shortly.');
+    }
+    throw error;
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    const message = isRecord(data) && isRecord(data.error) && typeof data.error.message === 'string'
+      ? data.error.message
+      : 'Issue evidence is temporarily unavailable. Please try again shortly.';
+    throw new Error(message);
+  }
+  if (!isEvidenceResponse(data)) {
+    throw new Error('Issue evidence returned an invalid response.');
   }
   return data;
 }
