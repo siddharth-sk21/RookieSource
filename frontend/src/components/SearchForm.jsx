@@ -1,9 +1,9 @@
-function SearchForm({ keyword, repo, loading, onKeywordChange, onRepoChange, onSubmit }) {
+function SearchForm({ keyword, repo, loading, inputRef, onKeywordChange, onRepoChange, onSubmit }) {
   return (
     <form className="search-form" onSubmit={onSubmit}>
       <label>
         Topic
-        <input value={keyword} onChange={(event) => onKeywordChange(event.target.value)} placeholder="e.g. documentation" disabled={loading} />
+        <input ref={inputRef} value={keyword} onChange={(event) => onKeywordChange(event.target.value)} placeholder="e.g. documentation" disabled={loading} />
       </label>
       <label>
         Repository

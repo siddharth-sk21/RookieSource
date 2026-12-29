@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { searchIssues } from './api/rookieSource.js';
+import { useEffect, useRef, useState } from 'react';
+import { getIssueEvidence, searchIssues } from './api/rookieSource.js';
+import IssueAssessment from './components/IssueAssessment.jsx';
 import SearchForm from './components/SearchForm.jsx';
 import SearchResults from './components/SearchResults.jsx';
 import './App.css';
@@ -11,6 +12,46 @@ function App() {
   const [submittedFilters, setSubmittedFilters] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [selectedIssue, setSelectedIssue] = useState(null);
+  const [assessment, setAssessment] = useState(null);
+  const [assessmentError, setAssessmentError] = useState('');
+  const [assessmentLoading, setAssessmentLoading] = useState(false);
+  const assessmentRequest = useRef(0);
+  const searchInputRef = useRef(null);
+  const returningToSearch = useRef(false);
+
+  useEffect(() => {
+    if (!selectedIssue && !loading && returningToSearch.current) {
+      searchInputRef.current?.focus();
+      returningToSearch.current = false;
+    }
+  }, [selectedIssue, loading]);
+
+  async function handleSelectIssue(issue) {
+    const requestId = ++assessmentRequest.current;
+    setSelectedIssue(issue);
+    setAssessment(null);
+    setAssessmentError('');
+    setAssessmentLoading(true);
+    try {
+      const evidence = await getIssueEvidence(issue);
+      if (requestId === assessmentRequest.current) setAssessment(evidence);
+    } catch (requestError) {
+      if (requestId === assessmentRequest.current) {
+        setAssessmentError(requestError instanceof Error ? requestError.message : 'Issue evidence is unavailable.');
+      }
+    } finally {
+      if (requestId === assessmentRequest.current) setAssessmentLoading(false);
+    }
+  }
+
+  function handleBackToSearch() {
+    assessmentRequest.current += 1;
+    returningToSearch.current = true;
+    setSelectedIssue(null);
+    setAssessment(null);
+    setAssessmentLoading(false);
+  }
 
   async function runSearch(filters, page, clearResults = false) {
     setLoading(true);
@@ -55,24 +96,34 @@ function App() {
           signals provide context; they do not prove whether work is available.
         </p>
       </section>
-      <SearchForm
+      {!selectedIssue && <SearchForm
         keyword={keyword}
         repo={repo}
         loading={loading}
+        inputRef={searchInputRef}
         onKeywordChange={setKeyword}
         onRepoChange={setRepo}
         onSubmit={handleSubmit}
-      />
-      {error && <p className="error-message" role="alert">{error}</p>}
-      <SearchResults
+      />}
+      {!selectedIssue && error && <p className="error-message" role="alert">{error}</p>}
+      {!selectedIssue && <SearchResults
         result={result}
         loading={loading}
         error={error}
         onPageChange={(page) => runSearch(submittedFilters, page)}
-      />
+        onSelectIssue={handleSelectIssue}
+      />}
+      {selectedIssue && <IssueAssessment
+        issue={selectedIssue}
+        evidence={assessment}
+        loading={assessmentLoading}
+        error={assessmentError}
+        onBack={handleBackToSearch}
+        onRetry={() => handleSelectIssue(selectedIssue)}
+      />}
       <footer className="app-footer">
-        Issue data comes from GitHub. Assessment and AI analysis are not part of
-        this search view.
+        Issue details and activity come from GitHub. Collected evidence does
+        not establish issue availability or ownership.
       </footer>
     </main>
   );
