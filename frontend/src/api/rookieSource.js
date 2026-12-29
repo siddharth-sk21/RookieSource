@@ -66,6 +66,7 @@ function isTimelineEvent(value) {
       && typeof value.linkedIssue.title === 'string'
       && typeof value.linkedIssue.state === 'string'
       && (value.linkedIssue.pullRequestUrl === null || typeof value.linkedIssue.pullRequestUrl === 'string')
+      && (value.linkedIssue.mergedAt === undefined || value.linkedIssue.mergedAt === null || typeof value.linkedIssue.mergedAt === 'string')
     ));
 }
 

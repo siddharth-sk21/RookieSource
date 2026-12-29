@@ -69,7 +69,20 @@ test('loads combined issue evidence from the existing endpoint', async () => {
       body: null, author: null, labels: [], assignees: [], commentCount: 0, updatedAt: '2026-12-01',
     },
     comments: { comments: [], coverage: { complete: true, windowDays: 90, scannedPages: 1 }, detection: { status: 'unavailable', candidates: [] } },
-    timeline: { events: [], coverage: { complete: true, windowDays: 90, scannedPages: 1 } },
+    timeline: {
+      events: [{
+        event: 'cross-referenced',
+        createdAt: '2026-12-01T00:00:00Z',
+        linkedIssue: {
+          number: 43,
+          title: 'Fix docs',
+          state: 'closed',
+          pullRequestUrl: 'https://github.com/microsoft/vscode/pull/43',
+          mergedAt: '2026-12-02T00:00:00Z',
+        },
+      }],
+      coverage: { complete: true, windowDays: 90, scannedPages: 1 },
+    },
   };
   const result = await getIssueEvidence(
     { repositoryFullName: 'microsoft/vscode', number: 42 },
@@ -80,6 +93,51 @@ test('loads combined issue evidence from the existing endpoint', async () => {
   );
   assert.equal(requestedUrl, '/api/issues/microsoft/vscode/42/evidence');
   assert.equal(result.issue.title, 'Docs');
+});
+
+test('rejects timeline evidence with a malformed merged timestamp', async () => {
+  const evidence = {
+    issue: {
+      number: 42, title: 'Docs', repository: 'microsoft/vscode', state: 'open',
+      body: null, author: null, labels: [], assignees: [], commentCount: 0, updatedAt: '2026-12-01',
+    },
+    comments: { comments: [], coverage: { complete: true, windowDays: 90, scannedPages: 1 }, detection: { status: 'unavailable', candidates: [] } },
+    timeline: {
+      events: [{
+        event: 'cross-referenced',
+        createdAt: '2026-12-01T00:00:00Z',
+        linkedIssue: {
+          number: 43,
+          title: 'Fix docs',
+          state: 'closed',
+          pullRequestUrl: 'https://github.com/microsoft/vscode/pull/43',
+          mergedAt: {},
+        },
+      }],
+      coverage: { complete: true, windowDays: 90, scannedPages: 1 },
+    },
+  };
+  await assert.rejects(
+    getIssueEvidence(
+      { repositoryFullName: 'microsoft/vscode', number: 42 },
+      async () => ({ ok: true, json: async () => evidence })
+    ),
+    /invalid response/i
+  );
+});
+
+test('reports non-JSON evidence server errors as temporarily unavailable', async () => {
+  await assert.rejects(
+    getIssueEvidence(
+      { repositoryFullName: 'microsoft/vscode', number: 42 },
+      async () => ({
+        ok: false,
+        status: 502,
+        json: async () => { throw new SyntaxError('Proxy returned plain text'); },
+      })
+    ),
+    { message: 'Issue evidence is temporarily unavailable. Please try again shortly.' }
+  );
 });
 
 test('rejects evidence responses missing required collection sections', async () => {
